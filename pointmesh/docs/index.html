@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PointMesh</title>
+<meta name="description" content="Mở tệp quét laser ngay trong trình duyệt, làm thưa, đo sai số, dựng mặt 3D rồi tải kết quả về.">
+<meta property="og:title" content="PointMesh"><meta property="og:description" content="Biến một lần quét laser thành mô hình 3D, ngay trong trình duyệt.">
+<link rel="icon" href="bieu_tuong.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="three.js" defer></script><script src="loi.js" defer></script><script src="app.js" defer></script></head>
+<body class="dau">
+
+<main id="dau">
+  <div class="mo">
+    <h1>PointMesh</h1>
+    <p class="to">Biến một lần quét laser thành mô hình 3D, ngay trong trình duyệt.</p>
+    <label class="tha"><b>Kéo tệp quét vào đây</b><span>hoặc bấm để chọn tệp LAS, PLY, XYZ</span><input type="file" id="x-tep" accept=".las,.laz,.ply,.xyz,.txt,.csv,.asc,.pts"></label>
+    <p>Chưa có tệp? Thử cảnh có sẵn:</p>
+    <div class="nut"><button type="button" class="chinh" data-mau="mau_san" data-ten="Sân nhà xưởng">Sân nhà xưởng <small>7,6 MB</small></button><button type="button" data-mau="mau_cua" data-ten="Cửa nhà xưởng">Cửa nhà xưởng <small>0,3 MB</small></button><button type="button" id="x-quaylai" hidden>Quay lại cảnh đang mở</button></div>
+    <p class="nho">Tệp của bạn không bị gửi đi đâu, mọi phép tính chạy trên máy bạn. <button type="button" class="chu" data-gt>Giới thiệu</button></p>
+  </div>
+</main>
+
+<div id="app">
+  <aside aria-label="Các bước">
+    <header><b>PointMesh</b><button type="button" class="chu" data-gt>Giới thiệu</button></header>
+    <section><h2><i>1</i>Dữ liệu</h2>
+      <p><b id="x-ten"></b></p><div class="kq" id="x-kqtep"></div><p class="nho" id="x-ghitep"></p>
+      <button type="button" id="x-doi">Mở tệp khác</button></section>
+    <section><h2><i>2</i>Làm thưa</h2>
+      <p>Chia cảnh thành ô nhỏ, mỗi ô giữ một điểm đo. Ô càng to, tệp càng nhẹ.</p>
+      <label><span>Cạnh ô (cm)</span><input type="number" id="x-o" value="5" min="0.1" step="any"></label>
+      <p class="nho" id="x-can"></p>
+      <button type="button" id="x-chay" class="chinh">Làm thưa</button>
+      <div class="kq" id="x-kqthua" aria-live="polite"></div>
+      <button type="button" id="x-tailas" hidden>Tải đám mây đã làm thưa (LAS)</button></section>
+    <section><h2><i>3</i>Dựng mặt</h2>
+      <p id="x-demvung">Mặt được dựng trong khung vàng trên cảnh.</p>
+      <label><span>Cạnh khung: <b id="x-canhso">5 m</b></span><input type="range" id="x-canh" min="1" max="20" value="5"></label>
+      <button type="button" id="x-chon" aria-pressed="false">Đặt khung chỗ khác</button>
+      <label><span>Kiểu dựng</span><select id="x-pp"><option value="1">Cân bằng (Scale space)</option><option value="0">Nhanh (Advancing front)</option><option value="2">Kín (Poisson)</option></select></label>
+      <p class="nho" id="x-ppghi"></p>
+      <details><summary>Tùy chọn thêm</summary>
+        <label><span>Khoảng cách giữa các điểm (cm)</span><input type="number" id="x-om" value="5" min="0.1" step="any"></label>
+        <label id="x-lng"><span>Cạnh tam giác tối đa</span><select id="x-ng"><option value="0.15">0,15 m</option><option value="0.25">0,25 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option><option value="0">Không giới hạn</option></select></label></details>
+      <button type="button" id="x-dung" class="chinh">Dựng mặt</button><button type="button" id="x-huy" hidden>Dừng</button>
+      <div class="kq" id="x-kqmat" aria-live="polite"></div><p class="nho" id="x-matghi"></p>
+      <button type="button" id="x-taiply" hidden>Tải mặt đã dựng (PLY)</button></section>
+    <p class="nho" id="x-tainhung" hidden>Bản xem trong claude.ai không tải tệp về được.</p>
+  </aside>
+  <div id="x-man"><canvas tabindex="0" aria-label="Cảnh 3D. Kéo để xoay, lăn để phóng to"></canvas><div id="x-vach" hidden></div><div id="x-nhan"></div>
+    <div id="x-tren">
+      <div class="lien" id="x-goc" role="group" aria-label="Góc nhìn"><button type="button" data-g="tong">Toàn cảnh</button><button type="button" data-g="tren">Từ trên</button><button type="button" data-g="vung">Khung vàng</button></div>
+      <button type="button" id="x-do" aria-pressed="false">Đo khoảng cách</button>
+      <select id="x-mau" aria-label="Tô màu điểm"><option value="mau">Màu thật</option><option value="cao">Màu theo độ cao</option><option value="sai">Màu theo sai số</option></select>
+      <div class="lien" id="x-che" role="group" aria-label="Đang xem" hidden><button type="button" data-k="goc">Gốc</button><button type="button" data-k="thua">Đã làm thưa</button><button type="button" data-k="doi">So đôi</button></div>
+    </div>
+    <div id="x-duoi"><label>Cỡ điểm <input type="range" id="x-co" min="1" max="6" step="0.5" value="1.5"></label><span id="x-cuamat" hidden><label><input type="checkbox" id="x-hdiem" checked>Điểm</label><label><input type="checkbox" id="x-hmat" checked>Mặt</label><label><input type="checkbox" id="x-luoi">Lưới</label></span></div>
+    <p id="x-meo" hidden></p>
+  </div>
+</div>
+<div id="x-tb" role="status" hidden></div>
+
+<dialog id="gt" aria-labelledby="gt-ten"><form method="dialog"><button aria-label="Đóng">Đóng</button></form>
+  <h2 id="gt-ten">Giới thiệu</h2>
+  <p>PointMesh là sản phẩm của Đồ án 1 ngành Kỹ thuật Điện tử – Viễn thông, Đại học Bách khoa Hà Nội. Thực hiện: Đỗ Hoàng Minh, Ngô Quang Vinh.</p>
+  <h3>Dữ liệu mẫu</h3><p>Hai cảnh mẫu lấy từ một lần quét sân nhà xưởng bằng máy Topcon GLS-2000. Sân nhà xưởng đã làm thưa sẵn ở ô 5 cm cho nhẹ.</p>
+  <h3>Cách tính</h3><ul><li><b>Sai số</b> là khoảng cách từ mỗi điểm gốc tới điểm còn lại gần nhất (C2C). Đây là sai số do làm thưa, không phải độ chính xác của máy quét.</li><li><b>Dựng mặt</b> dùng thư viện CGAL 5.6 chạy bằng WebAssembly, sau khi bỏ 2% điểm lạc.</li><li><b>Phần tự thêm</b> là diện tích mặt nằm xa điểm đo, tô đỏ trên hình. Một trạm quét chỉ thấy một phía của vật nên chỗ khuất thường hở hoặc do thuật toán tự lấp.</li></ul>
+  <h3>Tệp đọc được</h3><p>LAS chưa nén, PLY và XYZ. Tệp LAZ hoặc E57 thì đổi sang LAS bằng CloudCompare trước. Kết quả tải về mở được bằng CloudCompare hoặc MeshLab.</p>
+  <h3>Mã nguồn</h3><p>PointMesh theo giấy phép <a href="ma_nguon/LICENSE.txt">GPL v3</a> vì dùng các gói CGAL GPL v3. Mã nguồn: <a href="app.js">app.js</a>, <a href="loi.js">loi.js</a>, <a href="ma_nguon/cgal_web.cpp.txt">cgal_web.cpp</a>, <a href="ma_nguon/bien_dich.sh.txt">cách biên dịch</a>. Thư viện khác: Three.js và Express (MIT), Eigen (MPL 2.0), Boost (BSL 1.0).</p>
+</dialog>
+<noscript>PointMesh cần bật JavaScript để chạy.</noscript>
+</body></html>

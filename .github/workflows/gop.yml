@@ -1,0 +1,27 @@
+name: Gop thu muc
+on:
+  push:
+    paths: ['.github/workflows/gop.yml']
+permissions:
+  contents: write
+jobs:
+  gop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          for d in pointmesh lan_1/pointmesh lan_2/pointmesh lan_3/pointmesh lan_4/pointmesh; do cp -rT $d .; done
+          mv day_du.1.bin docs/du_lieu/
+          rm -rf pointmesh lan_1 lan_2 lan_3 lan_4 index.html docs/du_lieu/mau_san.bin
+          touch docs/.nojekyll
+          cd docs
+          M=$(find . -type f ! -name .nojekyll ! -name '*.svg' ! -name '*.webp' | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-64)
+          echo $M
+          test "$M" = ff636e49f1c6fae51f4c8ab812b989f5e484d33313822ca27135f93f0e274273
+          cd ..
+          git config user.name miinami96
+          git config user.email miinami96@users.noreply.github.com
+          git add -A
+          git commit -m "Gop ve mot thu muc, PointMesh 1.1"
+          git push

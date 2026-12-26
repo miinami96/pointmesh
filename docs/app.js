@@ -88,7 +88,7 @@ const veLan=(ds,bang,dau)=>{const b=$(bang);b.hidden=ds.length<2;b.innerHTML=`<c
 
 // ---- buoc 1: mo du lieu
 const mo=(t,ten,hienTen=ten)=>lam(async()=>{
-  bao('Đang mở '+hienTen);const VE=veCPU?2e6:12e6,k=await goi('mo',{...t,hien:VE}),mau=t.mau;boMat();boThua();lanThua=[];lanMat=[];$('x-lanthua').hidden=$('x-lanmat').hidden=true;if(D)bo(D.ve);diemDo=[];datDo();D=k;tenTep=ten;
+  bao('Đang mở '+hienTen);const VE=12e6,k=await goi('mo',{...t,hien:VE}),mau=t.mau;boMat();boThua();lanThua=[];lanMat=[];$('x-lanthua').hidden=$('x-lanmat').hidden=true;if(D)bo(D.ve);diemDo=[];datDo();D=k;tenTep=ten;
   const that=diemThat(2e4),z=that.map(p=>p[2]).sort((a,b)=>a-b);D.z=z.length?[z[Math.floor(z.length*.02)],z[Math.floor(z.length*.98)]]:[0,1];
   if(D.cuong){const s=Array.from(D.ht.I.subarray(0,2e5)).filter(x=>x).sort((a,b)=>a-b);D.im=s[Math.floor(s.length*.97)]||1}$('x-mau').querySelector('[value=cuong]').disabled=!D.cuong;
   $('x-mau').options[0].disabled=!D.mau;$('x-mau').value=D.mau?'mau':'cao';damDiem(D);

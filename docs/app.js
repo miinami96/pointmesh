@@ -74,11 +74,11 @@ const cham=(x,y)=>{
   const n=chia(),w=man.clientWidth/n,i=Math.min(n-1,Math.floor(x/w)),h=man.clientHeight,P=(i||che=='thua'&&R?R:D).ht.P,m=cam.matrixWorldInverse.clone().premultiply(cam.projectionMatrix).elements,qx=(x-i*w)/w*2-1,qy=1-y/h*2,ex=18/w,ey=18/h;let z=1/0,k=-1;
   for(let a=0;a<P.length;a+=3){const X=P[a],Y=P[a+1],Z=P[a+2],s=m[3]*X+m[7]*Y+m[11]*Z+m[15];if(s<=0||s>=z)continue;const u=(m[0]*X+m[4]*Y+m[8]*Z+m[12])/s-qx;if(u>ex||u<-ex)continue;const v=(m[1]*X+m[5]*Y+m[9]*Z+m[13])/s-qy;if(v<=ey&&v>=-ey){z=s;k=a}}
   return k<0?null:[P[k],P[k+1],P[k+2]]};
-const datMode=m=>{mode=m;man.classList.toggle('nham',!!m);$('x-do').setAttribute('aria-pressed',m=='do');$('x-chon').setAttribute('aria-pressed',m=='vung');diemDo=[];datDo();noi({vung:'Bấm vào một điểm trên cảnh để đặt tâm vùng chọn.',do:'Bấm lần lượt hai điểm để đo.'}[m])};
+const datMode=m=>{mode=m;man.classList.toggle('nham',!!m);$('x-do').setAttribute('aria-pressed',m=='do');$('x-chon').setAttribute('aria-pressed',m=='vung');$('x-tai').setAttribute('aria-pressed',m=='mesh');diemDo=[];datDo();noi({vung:'Bấm vào một điểm trên cảnh để đặt tâm vùng chọn.',do:'Bấm lần lượt hai điểm để đo.',mesh:`Bấm vào chỗ muốn dựng mesh. Vùng dựng rộng ${$('x-canh').value} m, chỉnh ở bước 3.`}[m])};
 let nhan=null;cv.addEventListener('pointerdown',e=>nhan=[e.clientX,e.clientY]);
 cv.addEventListener('pointerup',e=>{
   if(!nhan||!mode||!D||Math.hypot(e.clientX-nhan[0],e.clientY-nhan[1])>6)return;const b=cv.getBoundingClientRect(),p=cham(e.clientX-b.left,e.clientY-b.top);if(!p)return noi('Chưa trúng điểm nào. Phóng to rồi bấm lại.');
-  if(mode=='do'){if(diemDo.length==2)diemDo=[];diemDo.push(p);datDo()}else{hop={tam:p.map((v,j)=>v+D.c[j]),canh:+$('x-canh').value};datMode('');datHop();demVung();quenMat()}});
+  if(mode=='do'){if(diemDo.length==2)diemDo=[];diemDo.push(p);datDo()}else{const dung=mode=='mesh';hop={tam:p.map((v,j)=>v+D.c[j]),canh:+$('x-canh').value};datMode('');datHop();demVung();quenMat();if(dung)$('x-dung').click()}});
 addEventListener('keydown',e=>{if(e.key=='Escape'&&mode)datMode('')});
 
 // ---- cac lan da thu, de so cac co o va cac kieu dung tren cung mot tep
@@ -88,13 +88,13 @@ const veLan=(ds,bang,dau)=>{const b=$(bang);b.hidden=ds.length<2;b.innerHTML=`<c
 
 // ---- buoc 1: mo du lieu
 const mo=(t,ten,hienTen=ten)=>lam(async()=>{
-  bao('Đang mở '+hienTen);const VE=12e6,k=await goi('mo',{...t,hien:VE}),mau=t.mau;boMat();boThua();lanThua=[];lanMat=[];$('x-lanthua').hidden=$('x-lanmat').hidden=true;if(D)bo(D.ve);diemDo=[];datDo();D=k;tenTep=ten;
+  bao('Đang mở '+hienTen);const VE=(navigator.deviceMemory||8)<=4||matchMedia('(pointer:coarse)').matches?3e6:12e6,k=await goi('mo',{...t,hien:VE}),mau=t.mau;boMat();boThua();lanThua=[];lanMat=[];$('x-lanthua').hidden=$('x-lanmat').hidden=true;if(D)bo(D.ve);diemDo=[];datDo();D=k;tenTep=ten;
   const that=diemThat(2e4),z=that.map(p=>p[2]).sort((a,b)=>a-b);D.z=z.length?[z[Math.floor(z.length*.02)],z[Math.floor(z.length*.98)]]:[0,1];
   if(D.cuong){const s=Array.from(D.ht.I.subarray(0,2e5)).filter(x=>x).sort((a,b)=>a-b);D.im=s[Math.floor(s.length*.97)]||1}$('x-mau').querySelector('[value=cuong]').disabled=!D.cuong;
   $('x-mau').options[0].disabled=!D.mau;$('x-mau').value=D.mau?'mau':'cao';damDiem(D);
   const c=D.hop[1].map((v,j)=>v-D.hop[0][j]),d=Math.max(...c);$('x-ten').textContent=hienTen;
   $('x-kqtep').innerHTML=kq([['Số điểm',vn(D.n)],['Bounding box',c.map(v=>vn(v,v<10?1:0)).join(' × ')+' m'],...D.rong?[[t.giuRong?'No-return (đang giữ)':'No-return đã lọc',`${vn(D.rong)} (${vn(100*D.rong/D.tong,1)}%)`]]:[]]);
-  $('x-ghitep').textContent=(t.giuRong&&D.rong?'Các điểm no-return trùng nhau tại (0, 0, 0) nên C2C của chúng bằng 0 và kéo C2C trung bình xuống. Muốn số đúng thì mở bản đã lọc. ':'')+(D.n>VE?`Màn hình vẽ ${vn(VE/1e6)} triệu điểm chọn đều, phép tính vẫn dùng đủ điểm. `:'')+(veCPU?'Trình duyệt đang vẽ bằng CPU nên khi xoay sẽ tạm bớt điểm. Muốn nhanh hơn, bật "tăng tốc đồ họa" trong cài đặt trình duyệt.':'');
+  $('x-ghitep').textContent=(t.giuRong&&D.rong?'Các điểm no-return trùng nhau tại (0, 0, 0) nên C2C của chúng bằng 0 và kéo C2C trung bình xuống. Muốn số đúng thì mở bản đã lọc. ':'')+(D.n>VE?`Màn hình vẽ ${vn(D.ht.P.length/3)} điểm, phép tính vẫn dùng đủ điểm. `:'')+(veCPU?'Trình duyệt đang vẽ bằng CPU nên khi xoay sẽ tạm bớt điểm. Muốn nhanh hơn, bật "tăng tốc đồ họa" trong cài đặt trình duyệt.':'');
   const o=d>60?5:d>10?2:d>2?1:.2;$('x-o').value=mau?{day_du:5,voxel_1:5,voxel_2:5,mau_cua:10,voxel_10:20}[mau]||10:o;$('x-om').value=mau?mau=='voxel_10'?10:5:o;hop=mau?{tam:[-4.45,-1.185,.456],canh:5}:chonDay(d>40?5:Math.max(1,Math.round(d/4)));
   $('x-canh').value=hop.canh;canhO();$('x-canhso').textContent=$('x-canh').value+' m';datHop();than.classList.remove('dau');scrollTo(0,0);noi('');nhanTinh();nhin(mau=='mau_cua'?'vung':'');demVung();tcgal.postMessage({}); // nap san CGAL
   $('x-meo').textContent=matchMedia('(pointer:coarse)').matches?'Một ngón để xoay, hai ngón để phóng to và dời cảnh':'Kéo chuột để xoay, lăn để phóng to, giữ chuột phải để dời cảnh';if(!mo.roi){mo.roi=true;$('x-meo').hidden=false;setTimeout(()=>$('x-meo').hidden=true,6000)}
@@ -132,7 +132,7 @@ $('x-tailas').onclick=()=>lam(async()=>{bao('Đang ghi tệp LAS');luu((await go
 $('x-taiply').onclick=()=>luu(xuatPLY(M.V,M.F),'_mesh.ply');
 
 // ---- noi day
-const nut=()=>{for(const i of['x-chay','x-dung','x-chon','x-tailas','x-doi'])$(i).disabled=!!ban;for(const b of document.querySelectorAll('[data-mau],[data-may]'))b.disabled=!!ban;$('x-mau').querySelector('[value=sai]').disabled=!R?.d;$('x-che').hidden=!R;for(const b of $('x-che').children)b.setAttribute('aria-pressed',b.dataset.k==che);$('x-vach').hidden=chia()==1};
+const nut=()=>{for(const i of['x-chay','x-dung','x-tai','x-chon','x-tailas','x-doi'])$(i).disabled=!!ban;for(const b of document.querySelectorAll('[data-mau],[data-may]'))b.disabled=!!ban;$('x-mau').querySelector('[value=sai]').disabled=!R?.d;$('x-che').hidden=!R;for(const b of $('x-che').children)b.setAttribute('aria-pressed',b.dataset.k==che);$('x-vach').hidden=chia()==1};
 const giuRong=()=>!$('x-rong').checked,moTep=f=>f&&mo({tep:f,giuRong:giuRong()},f.name);$('x-tep').onchange=e=>{moTep(e.target.files[0]);e.target.value=''};
 for(const b of document.querySelectorAll('[data-mau]'))b.onclick=()=>mo({mau:b.dataset.mau},b.dataset.mau+'.las',b.dataset.ten);
 // Chay tren may bang server.js thi hien san cac tep quet trong thu muc du lieu
@@ -146,7 +146,7 @@ for(const[t,f]of[['dragover',1],['dragleave',0],['drop',0]])addEventListener(t,e
 $('x-che').onclick=e=>{const b=e.target.closest('button');if(!b)return;che=b.dataset.k;$('x-hdiem').checked=true;nut();nhanTinh();ve()};
 $('x-goc').onchange=e=>{nhin(e.target.value);e.target.value=''};
 $('x-mau').onchange=()=>{$('x-hdiem').checked=true;if($('x-mau').value=='sai'&&che=='thua')che='goc';nut();doiMau()};$('x-hdiem').onchange=$('x-co').oninput=ve;$('x-hmat').onchange=$('x-luoi').onchange=hienMat;
-$('x-do').onclick=()=>datMode(mode=='do'?'':'do');$('x-chon').onclick=()=>datMode(mode=='vung'?'':'vung');
+$('x-do').onclick=()=>datMode(mode=='do'?'':'do');$('x-chon').onclick=()=>datMode(mode=='vung'?'':'vung');$('x-tai').onclick=()=>datMode(mode=='mesh'?'':'mesh');
 $('x-o').oninput=$('x-cach').onchange=canhO;$('x-canh').oninput=()=>{$('x-canhso').textContent=$('x-canh').value+' m';hop={...hop,canh:+$('x-canh').value};datHop()};$('x-canh').onchange=()=>{demVung();quenMat()};
 const kieu=()=>{const p=+$('x-pp').value;$('x-lng').hidden=p!=1;$('x-lk').hidden=p<2;$('x-ppghi').textContent=['Nối trực tiếp các điểm đo thành tam giác, giữ chỗ hở.','Làm trơn (jet smoothing) rồi nối bằng Advancing front, trả đỉnh về vị trí đo. Có giới hạn cạnh tam giác.','Giải phương trình Poisson, ra mesh kín. Pháp tuyến định hướng bằng cây khung nhỏ nhất (MST).','Như trên, nhưng pháp tuyến quay về phía máy quét ở gốc tọa độ.'][p]};$('x-pp').onchange=kieu;kieu();nut();
 window.xem=()=>({D,R,M,che,ban,hop,diemDo,suc:Math.round(suc()),veCPU}); // cho bai kiem tra tu dong

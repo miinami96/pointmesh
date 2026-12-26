@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>So sánh downsampling · PointMesh</title>
+<meta name="description" content="So sánh voxel grid, trọng tâm ô và random trên cùng một point cloud, kèm sai số C2C.">
+<link rel="icon" href="bieu_tuong.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css">
+<script src="three.js" defer></script><script src="ve3d.js" defer></script><script src="so_sanh.js" defer></script></head>
+<body class="ss">
+<header class="rong"><a href="./">PointMesh</a><nav aria-label="Chính"><a href="./">Xử lý</a><a href="so_sanh.html" aria-current="page">So sánh</a></nav></header>
+<div class="rong conmuc"><a href="so_sanh.html" aria-current="page">Downsampling và C2C</a><a href="so_sanh_mesh.html">Mesh</a></div>
+<main>
+  <div class="rong"><h1>So sánh downsampling</h1>
+    <p>Cùng một point cloud 11.236.561 điểm. Hai khung dùng chung góc nhìn, xoay bên này thì bên kia xoay theo.</p>
+    <div class="nut" id="s-hoi" role="group" aria-label="Câu hỏi có sẵn"></div><p id="s-loi" role="status"></p></div>
+  <div id="x-man" class="doi"><canvas tabindex="0" aria-label="Hai cảnh 3D. Kéo để xoay, lăn để phóng to"></canvas><div id="x-vach"></div>
+    <div class="o" id="s-0"><select aria-label="Khung trái"></select><p role="status"></p></div><div class="o" id="s-1"><select aria-label="Khung phải"></select><p role="status"></p></div>
+    <div id="x-duoi"><select id="s-goc" aria-label="Góc nhìn"><option value="" hidden selected>Góc nhìn</option><option value="tong">Toàn cảnh</option><option value="tren">Từ trên xuống</option><option value="truoc">Phía trước</option><option value="sau">Phía sau</option><option value="trai">Bên trái</option><option value="phai">Bên phải</option><option value="may">Đứng tại máy quét</option><option value="thap">Tháp cách 60 m</option></select><label>Cỡ điểm <input type="range" id="x-co" min="1" max="6" step="0.5" value="1.5"></label></div></div>
+  <div class="rong thanhc2c"><button type="button" id="s-c2c" aria-pressed="false">Tô khung trái theo C2C tới khung phải</button><button type="button" id="s-anh">Lưu ảnh</button><p id="s-kq" role="status"></p></div>
+  <div class="rong"><h2>C2C so với point cloud gốc, tính trên đủ 11.236.561 điểm</h2>
+    <div class="cuon"><table id="s-bang"></table></div>
+    <p class="nho">C2C: khoảng cách từ mỗi điểm gốc tới điểm gần nhất của bản đã downsample. P95: 95% số điểm không vượt quá mức này. Random dùng đúng bằng số điểm của voxel cùng cỡ. C2C max của random phụ thuộc lần bốc, bảng ghi một lần (seed 42).</p>
+    <h2>Vì sao random có lúc C2C trung bình thấp hơn voxel?</h2>
+    <p>Ở cỡ 10 cm, random cho C2C trung bình 31,9 mm, thấp hơn 36,8 mm của voxel. Lý do là 69,5% số điểm gốc nằm trong vòng 10 m quanh máy quét. Random giữ điểm theo mật độ có sẵn nên vùng này rất dày và kéo trung bình xuống. Tách theo khoảng cách thì thấy random càng xa càng lệch, còn voxel thì không tăng theo khoảng cách. Vì vậy cần xem cả P95 và max, không chỉ trung bình.</p>
+    <div class="cuon"><table id="s-xa"></table></div>
+    <p class="nho">C2C trung bình của các điểm gốc trong từng khoảng cách.</p>
+    <p><a href="./">Tính với tệp của bạn</a></p></div>
+</main></body></html>

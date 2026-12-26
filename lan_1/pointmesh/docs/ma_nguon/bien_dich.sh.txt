@@ -1,0 +1,5 @@
+#!/bin/sh
+# Can: emscripten, CGAL 5.6, Eigen 3, Boost (tep tieu de). inc/ tro toi ba thu vien do.
+em++ -O3 -std=c++17 -I inc -DNDEBUG -DCGAL_ALWAYS_ROUND_TO_NEAREST -DCGAL_DISABLE_GMP=1 -DCGAL_DISABLE_MPFR=1 -DCGAL_EIGEN3_ENABLED -fwasm-exceptions cgal_web.cpp -o cgal.js \
+ -s MODULARIZE=1 -s EXPORT_NAME=CGAL_WEB -s ENVIRONMENT=web,worker,node -s ALLOW_MEMORY_GROWTH=1 -s MAXIMUM_MEMORY=2GB -s TOTAL_STACK=4MB -s FILESYSTEM=0 -s SINGLE_FILE=1 \
+ -s EXPORTED_FUNCTIONS=_dung,_ds_dinh,_ds_mat,_ds_sach,_so_dinh,_so_mat,_so_sach,_malloc,_free -s EXPORTED_RUNTIME_METHODS=HEAPF64,HEAPU32

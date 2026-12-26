@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>So sánh dựng mesh · PointMesh</title>
+<meta name="description" content="So sánh Advancing front, Scale space và Poisson của CGAL trên cùng một vùng point cloud.">
+<link rel="icon" href="bieu_tuong.svg" type="image/svg+xml"><link rel="stylesheet" href="app.css">
+<script src="three.js" defer></script><script src="so_lieu.js" defer></script><script src="so_sanh_mesh.js" defer></script></head>
+<body class="ss">
+<header class="rong"><a href="./">PointMesh</a><nav aria-label="Chính"><a href="./">Xử lý</a><a href="so_sanh.html" aria-current="page">So sánh</a></nav></header>
+<div class="rong conmuc"><a href="so_sanh.html">Downsampling và C2C</a><a href="so_sanh_mesh.html" aria-current="page">Mesh</a></div>
+<main>
+<div class="rong"><h1>So sánh dựng mesh bằng CGAL</h1><p>Mọi cấu hình đã chạy sẵn trên cùng một point cloud, hai khung dùng chung góc nhìn. Màu đỏ là phần mesh nằm cách điểm đo hơn 10 cm.</p><div id="kb" class="nut" role="group" aria-label="Câu hỏi có sẵn"></div><p id="loi" role="status"></p></div>
+<div id="xem"><canvas aria-label="Khung nhìn 3D, kéo để xoay, lăn để phóng"></canvas>
+<div class="khung"><form aria-label="Khung trái"></form><div class="tb" role="status"></div><div class="so"></div></div>
+<div class="khung"><form aria-label="Khung phải"></form><div class="tb" role="status"></div><div class="so"></div></div></div>
+<div class="rong"><div id="tuy">
+<label>Vùng <select id="vung"><option value="V1">1: cửa nhà xưởng</option><option value="V2">2: mảng tường lớn</option></select></label>
+<label>Tô màu <select id="mau"><option value="xa">Đỏ: cách điểm đo hơn 10 cm</option><option value="dai">Đỏ: có cạnh dài hơn 25 cm</option><option value="that">RGB từ máy quét</option><option value="tron">Một màu</option></select></label>
+<label><input type="checkbox" id="luoi">Wireframe</label><label><input type="checkbox" id="diem">Hiện point cloud</label>
+<label>Cỡ điểm <input type="range" id="co" min="1" max="6" step="0.5" value="1.5"></label><button type="button" id="ve0">Về góc nhìn đầu</button></div>
+<h3 id="tenbang"></h3><div class="bang"><table><thead id="s-dau"></thead><tbody id="than"></tbody></table></div>
+<p class="ghi" id="ghi"></p></div>
+</main></body></html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PointMesh</title>
+<meta name="description" content="Mở point cloud LAS, PLY, XYZ trong trình duyệt: downsampling, sai số C2C, dựng mesh bằng CGAL, xuất LAS và PLY.">
+<meta property="og:title" content="PointMesh"><meta property="og:description" content="Biến một lần quét laser thành mô hình 3D, ngay trong trình duyệt.">
+<link rel="icon" href="bieu_tuong.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="three.js" defer></script><script src="ve3d.js" defer></script><script src="loi.js" defer></script><script src="app.js" defer></script></head>
+<body class="dau">
+
+<main id="dau">
+  <div class="mo">
+    <nav aria-label="Chính"><a href="./" aria-current="page">Xử lý</a><a href="so_sanh.html">So sánh</a><button type="button" class="chu" data-gt>Giới thiệu</button></nav>
+    <h1>PointMesh</h1>
+    <p class="to">Xử lý point cloud quét laser và dựng mesh 3D ngay trong trình duyệt.</p>
+    <label class="tha"><b>Kéo tệp point cloud vào đây</b><span>hoặc bấm để chọn tệp LAS, PLY, XYZ</span><input type="file" id="x-tep" accept=".las,.laz,.ply,.xyz,.txt,.csv,.asc,.pts"></label>
+    <label class="o"><input type="checkbox" id="x-rong" checked>Lọc no-return (điểm 0, 0, 0) khi mở</label>
+    <div id="x-may" hidden><h2>Tệp trên máy này</h2><div class="nut"></div></div>
+    <h2>Dữ liệu mẫu, quét bằng Topcon GLS-2000</h2>
+    <div class="nut"><button type="button" data-mau="voxel_1" data-ten="Voxel 1 cm">Voxel 1 cm <small>37 MB</small></button><button type="button" data-mau="voxel_2" data-ten="Voxel 2 cm">Voxel 2 cm <small>22 MB</small></button><button type="button" data-mau="voxel_3" data-ten="Voxel 3 cm">Voxel 3 cm <small>15 MB</small></button><button type="button" class="chinh" data-mau="voxel_5" data-ten="Voxel 5 cm">Voxel 5 cm <small>9 MB</small></button><button type="button" data-mau="voxel_10" data-ten="Voxel 10 cm">Voxel 10 cm <small>4 MB</small></button><button type="button" data-mau="day_du" data-ten="Đủ 11,2 triệu điểm">Đủ 11,2 triệu điểm <small>66 MB</small></button><button type="button" data-mau="mau_cua" data-ten="Vùng cửa 5 m">Vùng cửa 5 m <small>0,3 MB</small></button></div>
+    <p class="nho">Bản đủ điểm đã lọc no-return, chỉnh voxel cỡ nào cũng ra đúng. Bản voxel 5 cm mở nhanh nhất để thử.</p>
+    <p class="nho">Tệp của bạn không bị gửi đi đâu, mọi phép tính chạy trên máy bạn.</p>
+    <button type="button" id="x-quaylai" hidden>Quay lại dữ liệu đang mở</button>
+  </div>
+</main>
+
+<div id="app">
+  <aside aria-label="Các bước">
+    <header><b>PointMesh</b><nav aria-label="Chính"><a href="./" aria-current="page">Xử lý</a><a href="so_sanh.html">So sánh</a><button type="button" class="chu" data-gt>Giới thiệu</button></nav></header>
+    <section><h2><i>1</i>Point cloud</h2>
+      <p><b id="x-ten"></b></p><div class="kq" id="x-kqtep"></div><p class="nho" id="x-ghitep"></p>
+      <button type="button" id="x-doi">Mở dữ liệu khác</button></section>
+    <section><h2><i>2</i>Downsampling</h2>
+      <label><span>Phương pháp</span><select id="x-cach"><option value="voxel">Voxel grid</option><option value="tam">Trọng tâm ô (centroid)</option><option value="ngau">Random</option></select></label>
+      <label><span>Voxel size (cm)</span><input type="number" id="x-o" value="5" min="0.1" step="any"></label>
+      <p class="nho" id="x-can"></p>
+      <button type="button" id="x-chay" class="chinh">Downsample và tính C2C</button>
+      <div class="kq" id="x-kqthua" aria-live="polite"></div><table id="x-lanthua" hidden></table>
+      <button type="button" id="x-tailas" hidden>Xuất LAS</button></section>
+    <section><h2><i>3</i>Dựng mesh (CGAL)</h2>
+      <p id="x-demvung">Vùng chọn là khung vàng trên cảnh.</p>
+      <label><span>Cạnh vùng: <b id="x-canhso">5 m</b></span><input type="range" id="x-canh" min="1" max="20" value="5"></label>
+      <button type="button" id="x-chon" aria-pressed="false">Chọn vùng khác</button>
+      <label><span>Phương pháp</span><select id="x-pp"><option value="1">Scale space</option><option value="0">Advancing front</option><option value="2">Poisson, pháp tuyến MST</option><option value="3">Poisson, hướng về máy quét</option></select></label>
+      <p class="nho" id="x-ppghi"></p>
+      <label id="x-lng"><span>Max edge length</span><select id="x-ng"><option value="0.15">0,15 m</option><option value="0.25" selected>0,25 m</option><option value="0.5">0,5 m</option><option value="1">1 m</option><option value="0">Không giới hạn</option></select></label>
+      <details><summary>Tham số khác</summary>
+        <label><span>Grid size (cm)</span><input type="number" id="x-om" value="5" min="0.1" step="any"></label>
+        <label><span>Lọc outlier</span><select id="x-loai"><option value="0">Không</option><option value="1">1%</option><option value="2" selected>2%</option><option value="5">5%</option></select></label>
+        <label id="x-lk"><span>Số láng giềng k</span><select id="x-k"><option>12</option><option>18</option><option>24</option><option selected>30</option></select></label></details>
+      <button type="button" id="x-dung" class="chinh">Dựng mesh</button><button type="button" id="x-huy" hidden>Dừng</button>
+      <div class="kq" id="x-kqmat" aria-live="polite"></div><p class="nho" id="x-matghi"></p><table id="x-lanmat" hidden></table>
+      <button type="button" id="x-taiply" hidden>Xuất mesh PLY</button></section>
+    <p class="nho" id="x-tainhung" hidden>Bản xem trong claude.ai không tải tệp về được.</p>
+  </aside>
+  <div id="x-man"><canvas tabindex="0" aria-label="Cảnh 3D. Kéo để xoay, lăn để phóng to"></canvas><div id="x-vach" hidden></div><div id="x-nhan"></div>
+    <div id="x-tren">
+      <select id="x-goc" aria-label="Góc nhìn"><option value="" hidden selected>Góc nhìn</option><option value="tong">Toàn cảnh</option><option value="tren">Từ trên xuống</option><option value="truoc">Phía trước</option><option value="sau">Phía sau</option><option value="trai">Bên trái</option><option value="phai">Bên phải</option><option value="may">Đứng tại máy quét</option><option value="vung">Vùng chọn</option></select><button type="button" id="x-do" aria-pressed="false">Đo khoảng cách</button><button type="button" id="x-anh">Lưu ảnh</button>
+      <select id="x-mau" aria-label="Tô màu điểm"><option value="mau">RGB</option><option value="cuong">Intensity</option><option value="cao">Độ cao Z</option><option value="sai">Sai số C2C</option></select>
+      <div class="lien" id="x-che" role="group" aria-label="Đang xem" hidden><button type="button" data-k="goc">Gốc</button><button type="button" data-k="thua">Downsampled</button><button type="button" data-k="doi">So đôi</button></div>
+    </div>
+    <div id="x-duoi"><label>Cỡ điểm <input type="range" id="x-co" min="1" max="6" step="0.5" value="1.5"></label><span id="x-cuamat" hidden><label><input type="checkbox" id="x-hdiem" checked>Point cloud</label><label><input type="checkbox" id="x-hmat" checked>Mesh</label><label><input type="checkbox" id="x-luoi">Wireframe</label></span></div>
+    <p id="x-meo" hidden></p>
+  </div>
+</div>
+<div id="x-tb" role="status" hidden></div>
+
+<dialog id="gt" aria-labelledby="gt-ten"><form method="dialog"><button aria-label="Đóng">Đóng</button></form>
+  <h2 id="gt-ten">Giới thiệu</h2>
+  <p>PointMesh là sản phẩm của Đồ án 1 ngành Kỹ thuật Điện tử – Viễn thông, Đại học Bách khoa Hà Nội. Thực hiện: Đỗ Hoàng Minh, Ngô Quang Vinh.</p>
+  <h3>Dữ liệu mẫu</h3><p>Một lần quét sân nhà xưởng bằng máy Topcon GLS-2000: 37.295.280 bản ghi, lọc no-return còn 11.236.561 điểm. Các bản voxel, trọng tâm ô và random trên web làm từ bản đã lọc này.</p>
+  <h3>Thuật ngữ</h3><ul><li><b>No-return</b>: tia laser không phản xạ, máy ghi tọa độ (0, 0, 0).</li><li><b>Voxel grid</b>: chia không gian thành ô lập phương cạnh a, mỗi ô giữ một điểm đo.</li><li><b>C2C</b> (cloud to cloud): khoảng cách từ mỗi điểm gốc tới điểm gần nhất của bản đã downsample, tìm bằng KD-tree. Đây là sai số do downsampling, không phải độ chính xác của máy quét. <b>P95</b> là mức mà 95% số điểm không vượt quá.</li><li><b>Dựng mesh</b>: Advancing front, Scale space và Poisson của CGAL 5.6, chạy bằng WebAssembly.</li><li><b>Phần xa điểm đo</b>: diện tích mesh cách điểm đo hơn hai lần grid size, tức phần thuật toán tự thêm.</li></ul>
+  <h3>Tệp đọc được</h3><p>LAS chưa nén, PLY và XYZ. Tệp LAZ hoặc E57 thì đổi sang LAS bằng CloudCompare trước. Kết quả tải về mở được bằng CloudCompare hoặc MeshLab.</p>
+  <h3>Tài liệu gốc</h3><p>Dựng mesh: <a href="https://doc.cgal.org/latest/Manual/tuto_reconstruction.html">CGAL, Surface Reconstruction from Point Clouds</a>. C2C: <a href="https://www.cloudcompare.org/doc/wiki/index.php/Cloud-to-Cloud_Distance">CloudCompare, Cloud-to-Cloud Distance</a>.</p>
+  <h3>Mã nguồn</h3><p>PointMesh theo giấy phép <a href="ma_nguon/LICENSE.txt">GPL v3</a> vì dùng các gói CGAL GPL v3. Mã nguồn: <a href="app.js">app.js</a>, <a href="loi.js">loi.js</a>, <a href="https://github.com/miinami96/pointmesh">kho GitHub</a>, <a href="ma_nguon/cgal_web.cpp.txt">cgal_web.cpp</a>, <a href="ma_nguon/bien_dich.sh.txt">cách biên dịch</a>. Thư viện khác: Three.js và Express (MIT), Eigen (MPL 2.0), Boost (BSL 1.0).</p>
+</dialog>
+<noscript>PointMesh cần bật JavaScript để chạy.</noscript>
+</body></html>

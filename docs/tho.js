@@ -25,7 +25,9 @@ async function docMau(ten,tien){
 }
 // Phan de ve, da xao tron: ve bao nhieu diem dau tien cung la mot mau deu cua ca canh
 function hien(A,c,toiDa=HIEN){
-  const q=layMau(A.n,toiDa)||Uint32Array.from({length:A.n},(_,i)=>i),m=q.length,r=ngauNhien(5),P=new Float32Array(3*m),C=new Uint8Array(3*m),I=A.I&&new Uint16Array(m);
+  let q=layMau(A.n,toiDa)||Uint32Array.from({length:A.n},(_,i)=>i);
+  if(A.rong&&A.n==A.tong&&A.n>toiDa){let k=0;const id=new Uint32Array(A.n-A.rong);for(let i=0;i<A.n;i++)if([0,1,2].some(j=>Math.abs(thuc(A,i,j))>=.001))id[k++]=i;q=layMau(k,toiDa)?.map(i=>id[i])||id} // ban chua loc: khong phi cho ve vao cac diem (0,0,0) trung nhau
+  const m=q.length,r=ngauNhien(5),P=new Float32Array(3*m),C=new Uint8Array(3*m),I=A.I&&new Uint16Array(m);
   for(let i=m-1;i>0;i--){const j=Math.floor(r()*(i+1)),t=q[i];q[i]=q[j];q[j]=t}
   for(let i=0;i<m;i++)for(let j=0;j<3;j++){P[3*i+j]=thuc(A,q[i],j)-c[j];C[3*i+j]=A.C?A.C[3*q[i]+j]:200}
   if(I)for(let i=0;i<m;i++)I[i]=A.I[q[i]];

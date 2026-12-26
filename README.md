@@ -10,8 +10,8 @@ Mở tệp LAS, PLY hoặc XYZ, làm thưa, đo sai số, dựng mặt 3D bằng
 
 ## Hai phần
 
-- **Xử lý**: mở LAS, PLY, XYZ; lọc no-return; downsampling bằng voxel grid, trọng tâm ô hoặc random; tính C2C; dựng mesh bằng Advancing front, Scale space, Poisson; đo khoảng cách; xuất LAS, PLY, ảnh PNG.
-- **So sánh**: hai khung chung góc nhìn cho các bản downsampling (có C2C trực tiếp giữa hai bản) và cho hơn 90 cấu hình mesh dựng sẵn.
+- **Xử lý**: mở LAS, PLY, XYZ; lọc no-return; downsampling bằng voxel grid, trọng tâm ô hoặc random; tính C2C; dựng mesh bằng Advancing front, Scale space, Poisson (chọn vùng hoặc bấm vào chỗ muốn dựng); đo khoảng cách; xuất LAS, PLY, ảnh PNG.
+- **So sánh**: hai khung chung góc nhìn cho các bản downsampling (có C2C trực tiếp giữa hai bản) và cho 104 mesh dựng sẵn (từ 131 cấu hình đã thử).
 
 ## Chạy trên máy bằng Node.js và Express
 

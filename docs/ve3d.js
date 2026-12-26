@@ -12,7 +12,7 @@ const toTheo=(X,f,B)=>{for(let i=0;i<X.length/3;i++){const k=3*Math.max(0,Math.m
 function taoKhung3D({man,chia,dam,chon,hien=()=>true,co,sau=()=>{}}){
   const cv=man.querySelector('canvas'),veCPU=(()=>{const g=document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}),e=g?.getExtension('WEBGL_debug_renderer_info');return!g||/swiftshader|basic render|llvmpipe|software/i.test(e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'')})();
   let W;try{W=new THREE.WebGLRenderer({canvas:cv,antialias:!veCPU,powerPreference:'high-performance'})}catch{document.body.prepend(Object.assign(document.createElement('p'),{className:'khong3d',textContent:'Trình duyệt này không bật được đồ họa 3D (WebGL2). Thử Chrome, Edge hoặc Firefox bản mới.'}));throw Error('WebGL2')}
-  const dp=Math.min(devicePixelRatio,veCPU?1:1.5);W.outputColorSpace=THREE.LinearSRGBColorSpace;W.setPixelRatio(dp);W.setScissorTest(true);W.setClearColor(0x0b0e13);
+  const dp=Math.min(devicePixelRatio,veCPU?1:2);W.outputColorSpace=THREE.LinearSRGBColorSpace;W.setPixelRatio(dp);W.setScissorTest(true);W.setClearColor(0x0b0e13);
   const cam=new THREE.PerspectiveCamera(50,1,.05,5000);cam.up.set(0,0,1);const oc=new THREE.OrbitControls(cam,cv),S=new THREE.Scene;
   // Dang xoay thi chi ve bao nhieu diem ma may kip ve (khoang 30 hinh/giay), dung tay moi ve du. Diem da xao tron san nen ve phan dau van deu.
   let hen=0,xoay=false,giu=false,cuoi=0,truoc=0,suc=3e5;
